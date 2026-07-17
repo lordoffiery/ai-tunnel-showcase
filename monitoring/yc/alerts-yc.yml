@@ -1,0 +1,23 @@
+groups:
+  - name: tunnel
+    rules:
+      - alert: TunnelServiceDown
+        expr: aitunnel_service_active == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "sing-box не активен на {{ $labels.instance }}"}
+      - alert: YcFiLossHigh
+        expr: aitunnel_mtr_path_loss_percent{segment="yc_fi"} > 1
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "YC->Helsinki потери {{ $value | printf \"%.0f\" }}% (фин.хоп)"}
+      - alert: YcFiProbeFlaky
+        expr: avg_over_time(probe_success{segment="yc_fi"}[10m]) < 0.95
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "YC<->Helsinki ICMP < 95% ({{ $labels.from }})"}
+      - alert: ClientYcLossHigh
+        expr: aitunnel_client_loss_percent{segment="client_yc"} > 2
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "я->YC потери {{ $value | printf \"%.0f\" }}% ({{ $labels.host }})"}

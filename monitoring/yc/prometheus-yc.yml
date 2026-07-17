@@ -1,0 +1,28 @@
+global: {scrape_interval: 15s, evaluation_interval: 15s}
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  - job_name: yc-node
+    static_configs: [{targets: ['127.0.0.1:9100'], labels: {instance: ai-tunnel-relay-yc}}]
+  - job_name: fi-node
+    static_configs: [{targets: ['127.0.0.1:19100'], labels: {instance: ai-tunnel-exit-fi}}]
+  - job_name: blackbox-icmp
+    metrics_path: /probe
+    params: {module: [icmp]}
+    static_configs:
+      - {targets: ['EXIT_SERVER_IP'], labels: {segment: yc_fi, from: yc, to: fi}}
+      - {targets: ['1.1.1.1'], labels: {segment: yc_ext, from: yc}}
+    relabel_configs:
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: target}
+      - {target_label: __address__, replacement: '127.0.0.1:9115'}
+  - job_name: blackbox-fi-icmp
+    metrics_path: /probe
+    params: {module: [icmp]}
+    static_configs:
+      - {targets: ['ENTRY_SERVER_IP'], labels: {segment: yc_fi, from: fi, to: yc}}
+      - {targets: ['1.1.1.1'], labels: {segment: fi_ext, from: fi}}
+      - {targets: ['8.8.8.8'], labels: {segment: fi_ext, from: fi}}
+    relabel_configs:
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: target}
+      - {target_label: __address__, replacement: '127.0.0.1:19115'}

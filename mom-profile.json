@@ -1,0 +1,48 @@
+{
+  "log": { "level": "warn", "timestamp": true },
+  "dns": {
+    "servers": [
+      { "tag": "remote", "address": "https://1.1.1.1/dns-query", "detour": "gateway" },
+      { "tag": "ru-dns", "address": "https://77.88.8.8/dns-query", "detour": "direct" },
+      { "tag": "local", "address": "local", "detour": "direct" }
+    ],
+    "rules": [
+      { "domain_suffix": [".ru", ".рф", ".xn--p1ai"], "server": "ru-dns" }
+    ],
+    "final": "remote",
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      "strict_route": true,
+      "stack": "gvisor",
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    { "type": "direct", "tag": "direct" },
+    { "type": "dns", "tag": "dns-out" },
+    {
+      "type": "hysteria2",
+      "tag": "gateway",
+      "server": "ENTRY_SERVER_IP",
+      "server_port": 45821,
+      "password": "REDACTED_HYSTERIA2_PASSWORD",
+      "obfs": { "type": "salamander", "password": "REDACTED_OBFS_PASSWORD" },
+      "tls": { "enabled": true, "server_name": "bing.com", "alpn": ["h3"], "insecure": true }
+    }
+  ],
+  "route": {
+    "rules": [
+      { "protocol": "dns", "outbound": "dns-out" },
+      { "ip_is_private": true, "outbound": "direct" },
+      { "domain_suffix": [".ru", ".рф", ".xn--p1ai"], "outbound": "direct" }
+    ],
+    "final": "gateway",
+    "auto_detect_interface": true
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "tag": "cli-in",
+      "listen": "::",
+      "listen_port": 45821,
+      "users": [
+        {
+          "name": "roman",
+          "password": "REDACTED_HYSTERIA2_PASSWORD"
+        }
+      ],
+      "obfs": {
+        "type": "salamander",
+        "password": "REDACTED_OBFS_PASSWORD"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "certificate_path": "/etc/sing-box/cert.pem",
+        "key_path": "/etc/sing-box/key.pem"
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "cli-ru-exit",
+      "listen": "::",
+      "listen_port": 45822,
+      "users": [
+        {
+          "name": "roman",
+          "password": "REDACTED_HYSTERIA2_PASSWORD"
+        }
+      ],
+      "obfs": {
+        "type": "salamander",
+        "password": "REDACTED_OBFS_PASSWORD"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "certificate_path": "/etc/sing-box/cert.pem",
+        "key_path": "/etc/sing-box/key.pem"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "tag": "de",
+      "server": "EXIT_SERVER_IP",
+      "server_port": 45821,
+      "password": "REDACTED_EXIT_HYSTERIA2_PASSWORD",
+      "obfs": {
+        "type": "salamander",
+        "password": "REDACTED_EXIT_OBFS_PASSWORD"
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": "bing.com",
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "cli-ru-exit"
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "final": "de"
+  }
+}

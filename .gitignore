@@ -1,0 +1,11 @@
+# логи и временное
+*.log
+/tmp/
+# временные spec-файлы
+_*.json
+/build/
+cache.db
+tunnel.log
+# macOS / диагностические дампы
+.DS_Store
+logs.txt
